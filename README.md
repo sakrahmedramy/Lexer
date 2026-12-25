@@ -92,7 +92,7 @@ Lines 2-3 (the multiline comment) and the `// increment` comment produce no toke
 
 ## Tests
 
-The JUnit 5 tests are in `test/LexerTest.java`. Gradle downloads JUnit automatically.
+The JUnit 5 tests are in `test/`: `LexerTest` (tokens), `ReadFileTest` (producer), `ParseTest` (consumer and both threads together). Gradle downloads JUnit automatically.
 
 ```bash
 ./gradlew test

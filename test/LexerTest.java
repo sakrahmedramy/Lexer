@@ -66,4 +66,67 @@ public class LexerTest {
         assertEquals("\"a \\\" b\"", tokens.get(2).value);
         assertEquals(TokenType.SEMICOLON, tokens.get(3).type);
     }
+
+    @Test
+    public void wordsThatStartLikeKeywordsAreIdentifiers(){
+        Lexer lexer = new Lexer();
+        List<Token> tokens = lexer.tokenizeLine("integer iff newValue", 1);
+
+        assertEquals(3, tokens.size());
+        for(Token t : tokens){
+            assertEquals(TokenType.IDENTIFIER, t.type);
+        }
+    }
+
+    @Test
+    public void operatorsWithoutSpacesTakeTheLongestMatch(){
+        Lexer lexer = new Lexer();
+        List<Token> tokens = lexer.tokenizeLine("a+++b", 1);
+
+        assertEquals(4, tokens.size());
+        assertEquals(TokenType.INCREMENT, tokens.get(1).type);
+        assertEquals(TokenType.PLUS, tokens.get(2).type);
+    }
+
+    @Test
+    public void commentSignsInsideStringAreJustText(){
+        Lexer lexer = new Lexer();
+        List<Token> tokens = lexer.tokenizeLine("\"http://site /* x\";", 1);
+
+        assertEquals(2, tokens.size());
+        assertEquals("\"http://site /* x\"", tokens.get(0).value);
+        assertEquals(TokenType.SEMICOLON, tokens.get(1).type);
+    }
+
+    @Test
+    public void unterminatedStringEndsWithTheLine(){
+        Lexer lexer = new Lexer();
+        List<Token> line1 = lexer.tokenizeLine("s = \"abc", 1);
+        List<Token> line2 = lexer.tokenizeLine("int x;", 2);
+
+        assertEquals(3, line1.size());
+        assertEquals("\"abc", line1.get(2).value);
+        assertEquals(TokenType.INT, line2.get(0).type);
+    }
+
+    @Test
+    public void unknownCharacterIsSkipped(){
+        Lexer lexer = new Lexer();
+        List<Token> tokens = lexer.tokenizeLine("a # b", 1);
+
+        assertEquals(2, tokens.size());
+        assertEquals("b", tokens.get(1).value);
+    }
+
+    // Known limitation, see README
+    @Test
+    public void decimalNumberIsSplitInThreeTokens(){
+        Lexer lexer = new Lexer();
+        List<Token> tokens = lexer.tokenizeLine("3.14", 1);
+
+        assertEquals(3, tokens.size());
+        assertEquals(TokenType.NUMBER, tokens.get(0).type);
+        assertEquals(TokenType.DOT, tokens.get(1).type);
+        assertEquals(TokenType.NUMBER, tokens.get(2).type);
+    }
 }
